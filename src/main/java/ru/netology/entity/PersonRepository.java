@@ -1,38 +1,16 @@
 package ru.netology.entity;
 
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Repository
-@Transactional
-public class PersonRepository {
+public interface PersonRepository extends JpaRepository<Person, Long> {
+    List<Person> findByCityOfLivingIgnoreCase(String city);
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    List<Person> findByAgeLessThanOrderByAgeAsc(int age);
 
-    public List<Person> getPersonsByCity(String city) {
-        List<Person> allPersons = entityManager
-                .createQuery("SELECT p FROM Person p", Person.class)
-                .getResultList();
-        return allPersons.stream()
-                .filter(p -> p.getCityOfLiving() != null && p.getCityOfLiving().equalsIgnoreCase(city))
-                .collect(Collectors.toList());
-    }
-    public void addPerson(Person person) {
-        entityManager.persist(person);
-
-    }
-    public boolean hasData () {
-        Long count = entityManager
-                .createQuery("SELECT COUNT(p) FROM Person p", Long.class)
-                .getSingleResult();
-        return count > 0;
-
-    }
+    Optional<Person> findByNameAndSurname(String name, String surname);
 }
